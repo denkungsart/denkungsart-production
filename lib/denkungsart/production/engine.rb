@@ -10,7 +10,8 @@ module Denkungsart
         app.config.lograge.enabled = true
         app.config.lograge.custom_options = lambda do |event|
           info = {
-            params: event.payload[:params].except("controller", "action", "format")
+            # ActionCable's events have no params. Lograge would log their data instead, which isn't filtered.
+            params: event.payload[:params].to_h.except("controller", "action", "format")
           }
           info.merge!(event.payload[:custom]) if event.payload[:custom]
           info
