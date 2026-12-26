@@ -30,7 +30,13 @@ Reports unpermitted parameters as errors to error reporting.
 ### denkungsart-production.deprecation_report
 Reports rails deprecation warnings as errors to error reporting.
 
-Errors are reported through `Rails.error` by default. Applications can override the reporter:
+### denkungsart-production.handled_errors_report
+Forwards handled errors passed to `Rails.error`, e.g. with `Rails.error.report(error)`, to the application's own
+reporter (see below). Unhandled errors are left to the error tracker, which captures them by itself.
+
+### Reporter
+Errors are reported through `Rails.error` by default. Applications can override the reporter in
+`config/environments/production.rb`:
 
 ```ruby
 Denkungsart::Production.report_exception = lambda do |level, error, context|

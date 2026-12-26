@@ -1,6 +1,7 @@
 require "rails/engine"
 require "lograge"
 require "denkungsart/production/basic_auth"
+require "denkungsart/production/error_subscriber"
 require "denkungsart/production/report_exception_handler"
 
 module Denkungsart
@@ -26,6 +27,13 @@ module Denkungsart
       initializer "denkungsart-production.basic_auth" do |app|
         if Denkungsart::Production.basic_auth_user && Denkungsart::Production.basic_auth_password
           app.config.middleware.use(Denkungsart::Production::BasicAuth)
+        end
+      end
+
+      initializer "denkungsart-production.handled_errors_report" do
+        # The default reporter passes errors to `Rails.error` itself, so forwarding them to it would loop.
+        unless Denkungsart::Production.report_exception.equal?(REPORT_TO_RAILS)
+          Rails.error.subscribe(ErrorSubscriber.new)
         end
       end
 
